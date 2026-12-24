@@ -645,5 +645,13 @@
 
     renderAll();
   </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://koddpmazmjghqadqycwc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_x4z6sfGt-Khzu_Sy9YBSzA_93HulzTp";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    window.sb = sb;
+  </script>
+
 </body>
 </html>
