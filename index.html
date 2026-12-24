@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eFootVault — Marketplace Sécurisée eFootball</title>
+  <style>
+    :root {
+      --bg: #080c12;
+      --surface: #0f1622;
+      --surface-2: #151f30;
+      --border: rgba(255,255,255,0.09);
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16,185,129,0.14);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245,158,11,0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239,68,68,0.15);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .app { max-width: 1080px; margin: 0 auto; padding: 14px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 14px; position: sticky; top: 10px; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: grid; place-items: center; font-weight: 800; color: #052e16;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; }
+    .brand-sub { font-size: 11px; color: var(--emerald); letter-spacing: .06em; font-weight: 700; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, input, textarea, button {
+      font: inherit; color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: .15s ease; }
+    button:hover { border-color: rgba(255,255,255,0.22); }
+    .btn-primary { background: var(--emerald); color: #042014; border: none; font-weight: 800; }
+    .btn-gold { background: var(--gold-soft); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+    .btn-danger { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; margin: 12px 0 16px; padding-bottom: 4px;
+    }
+    .tab {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 8px 14px; white-space: nowrap; font-size: 14px;
+    }
+    .tab.active {
+      background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.45);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted);
+    }
+    .badge.ok { background: var(--emerald-soft); color: #6ee7b7; }
+    .badge.warn { background: var(--gold-soft); color: #fcd34d; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .price { color: #34d399; font-weight: 800; font-size: 18px; }
+    .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: #34d399; margin-top: 4px; }
+    .filters {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px; margin-bottom: 14px;
+    }
+    .media-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .media-slot {
+      background: var(--surface-2); border: 1px dashed rgba(255,255,255,0.22);
+      border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .media-slot img, .media-slot video {
+      width: 100%; height: 110px; object-fit: cover; border-radius: 8px; margin-top: 6px;
+    }
+    .chat-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+    }
+    .msg { padding: 8px 10px; border-radius: 10px; background: var(--surface); font-size: 13px; }
+    .msg.alert { background: var(--danger-soft); color: #fecaca; border: 1px solid rgba(239,68,68,0.35); }
+    .actions-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #064e3b; color: #ecfdf5; border: 1px solid #10b981;
+      padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 13px;
+      display: none; z-index: 80;
+    }
+    .toast.show { display: block; }
+    .calc-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: grid; gap: 6px; font-size: 13px;
+    }
+    .history-list { display: grid; gap: 8px; margin-top: 10px; }
+    .hidden { display: none !important; }
+    @media (max-width: 620px) {
+      .media-grid { grid-template-columns: 1fr; }
+      .actions-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">eV</div>
+        <div>
+          <div class="brand-title">eFootVault</div>
+          <div class="brand-sub">ESCROW • ANTI-FRAUDE</div>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="badge ok">FCFA</span>
+        <select id="roleSelect" aria-label="Rôle">
+          <option value="Acheteur">Acheteur</option>
+          <option value="Vendeur">Vendeur</option>
+          <option value="Modérateur">Modérateur</option>
+        </select>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="catalog">Catalogue</button>
+      <button class="tab" data-tab="sell">Vendre</button>
+      <button class="tab" data-tab="escrow">Séquestre <span class="badge" id="escrowCount">0</span></button>
+      <button class="tab" data-tab="mod">Modérateur <span class="badge warn" id="modCount">0</span></button>
+    </nav>
+
+    <!-- CATALOGUE -->
+    <section id="view-catalog">
+      <div class="filters">
+        <select id="filterPlatform">
+          <option value="ALL">Toutes plateformes</option>
+          <option value="Mobile">Mobile</option>
+          <option value="Console">Console</option>
+          <option value="PC">PC</option>
+        </select>
+        <div>
+          <div class="muted">Prix max : <strong id="priceMaxLabel">500 000 FCFA</strong></div>
+          <input id="filterPrice" type="range" min="5000" max="500000" step="5000" value="500000" style="width:100%;padding:0" />
+        </div>
+        <label class="row" style="justify-content:flex-start;gap:8px;font-size:13px;">
+          <input type="checkbox" id="filterVerified" /> Vendeurs vérifiés
+        </label>
+      </div>
+      <div class="grid" id="catalogGrid"></div>
+    </section>
+
+    <!-- VENDRE -->
+    <section id="view-sell" class="hidden">
+      <div class="card">
+        <h2 style="margin:0">Publier un compte eFootball</h2>
+        <div class="muted">Prix autorisés : <strong>5 000 FCFA</strong> à <strong>500 000 FCFA</strong>. Preuves obligatoires : <strong>2 photos + 1 vidéo</strong>.</div>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+          <div>
+            <label class="muted">Titre de l'annonce</label>
+            <input id="sellTitle" placeholder="Ex: Équipe Épique Div 1" style="width:100%" />
+          </div>
+          <div>
+            <label class="muted">Plateforme</label>
+            <select id="sellPlatform" style="width:100%">
+              <option value="Mobile">Mobile</option>
+              <option value="Console">Console</option>
+              <option value="PC">PC</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted">Force collective</label>
+            <input id="sellStrength" type="number" min="2500" max="3500" value="3150" style="width:100%" />
+          </div>
+          <div>
+            <label class="muted">Prix (5 000 – 500 000 FCFA)</label>
+            <input id="sellPrice" type="number" min="5000" max="500000" step="500" value="25000" style="width:100%" />
+          </div>
+        </div>
+
+        <div class="media-grid">
+          <div class="media-slot">
+            <div style="font-weight:700;font-size:13px">Photo 1 (obligatoire)</div>
+            <input id="photo1Input" type="file" accept="image/*" style="width:100%;margin-top:6px;font-size:12px" />
+            <div id="photo1Preview" class="muted" style="margin-top:6px">Aucune photo</div>
+          </div>
+          <div class="media-slot">
+            <div style="font-weight:700;font-size:13px">Photo 2 (obligatoire)</div>
+            <input id="photo2Input" type="file" accept="image/*" style="width:100%;margin-top:6px;font-size:12px" />
+            <div id="photo2Preview" class="muted" style="margin-top:6px">Aucune photo</div>
+          </div>
+          <div class="media-slot">
+            <div style="font-weight:700;font-size:13px">Vidéo (obligatoire)</div>
+            <input id="videoInput" type="file" accept="video/*" style="width:100%;margin-top:6px;font-size:12px" />
+            <div id="videoPreview" class="muted" style="margin-top:6px">Aucune vidéo</div>
+          </div>
+        </div>
+
+        <div class="calc-box" id="sellCalc"></div>
+        <button class="btn-primary" id="publishBtn">Publier l'annonce</button>
+      </div>
+    </section>
+
+    <!-- SÉQUESTRE -->
+    <section id="view-escrow" class="hidden">
+      <div class="grid" id="escrowList"></div>
+    </section>
+
+    <!-- MODÉRATEUR -->
+    <section id="view-mod" class="hidden">
+      <div class="row" style="margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Modérateur</h2>
+          <div class="muted">2 indicateurs, 3 actions rapides par dossier</div>
+        </div>
+        <button class="btn-gold" id="resetBtn">Réinitialiser</button>
+      </div>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="muted">À traiter</div>
+          <div class="kpi-val" id="modOpenKpi">0</div>
+        </div>
+        <div class="kpi">
+          <div class="muted">Volume bloqué</div>
+          <div class="kpi-val" id="modVolumeKpi">0 FCFA</div>
+        </div>
+      </div>
+      <div class="grid" id="modList"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="row">
+          <strong>Historique des 5 dernières décisions</strong>
+          <button id="toggleHistoryBtn">Voir</button>
+        </div>
+        <div class="history-list hidden" id="modHistory"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODALE DÉTAIL / ACHAT -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const fmt = (n) => Number(n || 0).toLocaleString("fr-FR") + " FCFA";
+
+    const DEFAULT_STATE = {
+      listings: [
+        { id: "ACC-1", title: "Starter Mobile Div 3", platform: "Mobile", strength: 2880, price: 5000, seller: "Moussa_SN", verified: true, coins: 150, media: { photo1: null, photo2: null, video: null } },
+        { id: "ACC-2", title: "Équipe Équilibrée Div 2", platform: "Console", strength: 3090, price: 45000, seller: "KoneGaming", verified: true, coins: 650, media: { photo1: null, photo2: null, video: null } },
+        { id: "ACC-3", title: "Pack Épiques & Show Time", platform: "Mobile", strength: 3220, price: 145000, seller: "DialloVault", verified: true, coins: 1800, media: { photo1: null, photo2: null, video: null } },
+        { id: "ACC-4", title: "Console Élite Légendes", platform: "Console", strength: 3310, price: 450000, seller: "ProFoot_DKR", verified: false, coins: 3400, media: { photo1: null, photo2: null, video: null } }
+      ],
+      orders: [
+        {
+          id: "CMD-101",
+          title: "Mobile Épiques Div 1",
+          price: 35000,
+          buyer: "Vous",
+          seller: "Fall_THS",
+          method: "Wave",
+          status: "En attente de remise",
+          checklist: [false, false, false],
+          messages: [
+            { sender: "Système", text: "Fonds bloqués sous séquestre. Remettez les accès uniquement dans le coffre.", alert: false }
+          ]
+        }
+      ],
+      disputes: [
+        { id: "CMD-102", title: "Console PS5 — Équipe Équilibrée Div 2", buyer: "Fatou_THS", seller: "KoneGaming", amount: 12480, reason: "Écart de Coins constaté (200 au lieu de 650)", status: "Ouvert" },
+        { id: "CMD-103", title: "Starter Mobile Div 3 — Idéal débutant", buyer: "Ibra_DKR", seller: "Moussa_SN", amount: 5200, reason: "Compte inaccessible / mauvais identifiants", status: "Ouvert" }
+      ],
+      history: []
+    };
+
+    let state = structuredClone(DEFAULT_STATE);
+    const draftMedia = { photo1: null, photo2: null, video: null };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._tm);
+      showToast._tm = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function computeBreakdown(price) {
+      const commission = Math.round(price * 0.12);
+      const reserve = Math.round(price * 0.15);
+      const net = price - commission - reserve;
+      return { commission, reserve, net };
+    }
+
+    function svgThumb(label, accent) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220"><rect width="100%" height="100%" fill="#111a2b"/><circle cx="330" cy="40" r="90" fill="${accent}" opacity="0.18"/><text x="24" y="110" fill="#f3f6fb" font-family="sans-serif" font-size="24" font-weight="700">${label}</text><text x="24" y="146" fill="#94a3b8" font-family="sans-serif" font-size="15">Preuve eFootVault • 2 photos + 1 vidéo</text></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function renderTabs() {
+      document.getElementById("escrowCount").textContent = state.orders.length;
+      const openDisputes = state.disputes.filter((d) => d.status === "Ouvert");
+      document.getElementById("modCount").textContent = openDisputes.length;
+    }
+
+    function renderCatalog() {
+      const platform = document.getElementById("filterPlatform").value;
+      const maxPrice = Number(document.getElementById("filterPrice").value);
+      const verifiedOnly = document.getElementById("filterVerified").checked;
+      document.getElementById("priceMaxLabel").textContent = fmt(maxPrice);
+
+      const items = state.listings.filter((l) =>
+        (platform === "ALL" || l.platform === platform) &&
+        l.price <= maxPrice &&
+        (!verifiedOnly || l.verified)
+      );
+
+      const grid = document.getElementById("catalogGrid");
+      if (!items.length) {
+        grid.innerHTML = `<div class="card muted">Aucun compte ne correspond à ces filtres.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map((l) => `
+        <div class="card">
+          <img src="${l.media.photo1 || svgThumb(l.title, '#10b981')}" alt="${l.title}" style="width:100%;height:140px;object-fit:cover;border-radius:12px" />
+          <div class="row">
+            <span class="badge ok">${l.platform}</span>
+            <span class="badge">2 photos • 1 vidéo</span>
+          </div>
+          <div style="font-weight:800;font-size:16px">${l.title}</div>
+          <div class="muted">Force ${l.strength} • ${l.coins} Coins • ${l.seller} ${l.verified ? "✓" : ""}</div>
+          <div class="row">
+            <div class="price">${fmt(l.price)}</div>
+            <button class="btn-primary" onclick="openListingModal('${l.id}')">Voir & Acheter</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderSellCalc() {
+      const price = Number(document.getElementById("sellPrice").value || 0);
+      const { commission, reserve, net } = computeBreakdown(price);
+      document.getElementById("sellCalc").innerHTML = `
+        <div class="row"><span>Commission plateforme (12 %)</span><strong>${fmt(commission)}</strong></div>
+        <div class="row"><span>Réserve vendeur (15 %, bloquée 7 j puis reversée — pas une commission)</span><strong>${fmt(reserve)}</strong></div>
+        <div class="row"><span>Versement net immédiat estimé</span><strong style="color:#34d399">${fmt(net)}</strong></div>
+      `;
+    }
+
+    function bindMediaInput(inputId, key, isVideo) {
+      document.getElementById(inputId).addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        draftMedia[key] = { url, name: file.name };
+        const box = document.getElementById(key + "Preview");
+        box.innerHTML = isVideo
+          ? `<video src="${url}" controls muted></video><div class="muted">${file.name}</div>`
+          : `<img src="${url}" alt="${file.name}" /><div class="muted">${file.name}</div>`;
+      });
+    }
+
+    function renderEscrow() {
+      const wrap = document.getElementById("escrowList");
+      if (!state.orders.length) {
+        wrap.innerHTML = `<div class="card muted">Aucune commande en séquestre.</div>`;
+        return;
+      }
+      wrap.innerHTML = state.orders.map((o) => `
+        <div class="card">
+          <div class="row">
+            <strong>${o.id} • ${o.title}</strong>
+            <span class="badge warn">${o.status}</span>
+          </div>
+          <div class="muted">${o.buyer} → ${o.seller} • Moyen : ${o.method} • <strong>${fmt(o.price)}</strong></div>
+          <div class="calc-box">
+            <div style="font-weight:700">Checklist de passation vendeur</div>
+            ${["Déconnexion des autres appareils", "Envoi des accès dans le coffre sécurisé", "Capture horodatée de confirmation"].map((lbl, idx) => `
+              <label class="row" style="justify-content:flex-start;gap:8px;font-size:13px">
+                <input type="checkbox" ${o.checklist[idx] ? "checked" : ""} onchange="toggleCheck('${o.id}', ${idx})" /> ${lbl}
+              </label>
+            `).join("")}
+          </div>
+          <div class="chat-box" id="chat-${o.id}">
+            ${o.messages.map((m) => `<div class="msg ${m.alert ? "alert" : ""}"><strong>${m.sender} :</strong> ${m.text}</div>`).join("")}
+          </div>
+          <div class="row">
+            <input id="msg-${o.id}" placeholder="Message sécurisé (numéros/liens bloqués)" style="flex:1" />
+            <button onclick="sendSafeMsg('${o.id}')">Envoyer</button>
+          </div>
+          <div class="actions-3">
+            <button class="btn-primary" onclick="confirmDelivery('${o.id}')">Valider réception</button>
+            <button class="btn-danger" onclick="openDispute('${o.id}')">Ouvrir litige</button>
+            <button class="btn-gold" onclick="showToast('Coffre chiffré : accès masqués hors commande')">Coffre accès</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderMod() {
+      const open = state.disputes.filter((d) => d.status === "Ouvert");
+      const total = open.reduce((s, d) => s + d.amount, 0);
+      document.getElementById("modOpenKpi").textContent = String(open.length);
+      document.getElementById("modVolumeKpi").textContent = fmt(total);
+
+      const list = document.getElementById("modList");
+      if (!open.length) {
+        list.innerHTML = `<div class="card muted">Aucun litige ouvert à arbitrer.</div>`;
+      } else {
+        list.innerHTML = open.map((d) => `
+          <div class="card" style="border-left:4px solid var(--gold)">
+            <div class="row">
+              <span class="muted" style="color:#fcd34d;font-weight:700">${d.id} • ${d.buyer} vs ${d.seller}</span>
+              <strong style="color:#34d399">${fmt(d.amount)}</strong>
+            </div>
+            <div style="font-weight:800;font-size:16px">${d.title}</div>
+            <div class="muted">${d.reason}</div>
+            <div class="actions-3">
+              <button class="btn-danger" onclick="resolveDispute('${d.id}','Rembourser')">Rembourser</button>
+              <button class="btn-primary" onclick="resolveDispute('${d.id}','Libérer')">Libérer</button>
+              <button class="btn-gold" onclick="resolveDispute('${d.id}','Demander preuve')">Demander preuve</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const hist = document.getElementById("modHistory");
+      const last5 = state.history.slice(0, 5);
+      hist.innerHTML = last5.length
+        ? last5.map((h) => `<div class="msg"><strong>${h.id}</strong> — ${h.decision} (${fmt(h.amount)})</div>`).join("")
+        : `<div class="muted">Aucune décision enregistrée.</div>`;
+    }
+
+    window.openListingModal = function (id) {
+      const l = state.listings.find((x) => x.id === id);
+      if (!l) return;
+      const p1 = l.media.photo1 ? l.media.photo1.url : svgThumb("Photo 1 — Équipe", "#10b981");
+      const p2 = l.media.photo2 ? l.media.photo2.url : svgThumb("Photo 2 — Réserve / ID", "#f59e0b");
+      const videoHtml = l.media.video
+        ? `<video src="${l.media.video.url}" controls style="width:100%;max-height:200px;border-radius:10px"></video>`
+        : `<div class="calc-box muted">Vidéo de vérification incluse (aperçu démo sur ce compte).</div>`;
+
+      const modal = document.getElementById("modalContent");
+      modal.innerHTML = `
+        <div class="row">
+          <h3 style="margin:0">${l.title}</h3>
+          <button onclick="closeModal()">Fermer</button>
+        </div>
+        <div class="muted" style="margin:6px 0 12px">${l.platform} • Force ${l.strength} • Vendeur ${l.seller} • <strong>${fmt(l.price)}</strong></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
+          <img src="${p1}" alt="Photo 1" style="width:100%;height:140px;object-fit:cover;border-radius:10px" />
+          <img src="${p2}" alt="Photo 2" style="width:100%;height:140px;object-fit:cover;border-radius:10px" />
+        </div>
+        ${videoHtml}
+        <div style="margin-top:14px">
+          <label class="muted">Moyen de paiement sous séquestre</label>
+          <select id="payMethod" style="width:100%;margin:6px 0 12px">
+            <option value="Wave">Wave</option>
+            <option value="Orange Money">Orange Money</option>
+            <option value="Carte bancaire">Carte bancaire</option>
+          </select>
+          <button class="btn-primary" style="width:100%" onclick="buyListing('${l.id}')">Payer en séquestre (${fmt(l.price)})</button>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    };
+
+    window.closeModal = function () {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    };
+
+    window.buyListing = function (id) {
+      const l = state.listings.find((x) => x.id === id);
+      if (!l) return;
+      const method = document.getElementById("payMethod").value;
+      const cmdId = "CMD-" + Math.floor(200 + Math.random() * 799);
+      state.orders.unshift({
+        id: cmdId,
+        title: l.title,
+        price: l.price,
+        buyer: "Vous",
+        seller: l.seller,
+        method,
+        status: "Fonds bloqués",
+        checklist: [false, false, false],
+        messages: [{ sender: "Système", text: `Paiement ${method} verrouillé sous séquestre.`, alert: false }]
+      });
+      closeModal();
+      switchTab("escrow");
+      showToast(`Commande ${cmdId} bloquée en séquestre`);
+    };
+
+    window.toggleCheck = function (orderId, idx) {
+      const o = state.orders.find((x) => x.id === orderId);
+      if (!o) return;
+      o.checklist[idx] = !o.checklist[idx];
+      renderAll();
+    };
+
+    window.sendSafeMsg = function (orderId) {
+      const input = document.getElementById("msg-" + orderId);
+      const text = (input.value || "").trim();
+      if (!text) return;
+      const o = state.orders.find((x) => x.id === orderId);
+      const blocked = /(https?:\/\/|wa\.me|t\.me|\b\d{7,}\b)/i.test(text);
+      o.messages.push({
+        sender: blocked ? "Filtre anti-fraude" : "Vous",
+        text: blocked ? "Message bloqué : numéros et liens externes interdits." : text,
+        alert: blocked
+      });
+      input.value = "";
+      renderEscrow();
+    };
+
+    window.confirmDelivery = function (orderId) {
+      const o = state.orders.find((x) => x.id === orderId);
+      if (!o) return;
+      const { commission, reserve, net } = computeBreakdown(o.price);
+      o.status = "Libéré au vendeur";
+      state.history.unshift({ id: o.id, decision: `Libéré (net ${fmt(net)}, rés. ${fmt(reserve)}, comm. ${fmt(commission)})`, amount: o.price });
+      renderAll();
+      showToast("Réception validée : fonds libérés");
+    };
+
+    window.openDispute = function (orderId) {
+      const o = state.orders.find((x) => x.id === orderId);
+      if (!o) return;
+      o.status = "En litige";
+      state.disputes.unshift({
+        id: o.id, title: o.title, buyer: o.buyer, seller: o.seller,
+        amount: o.price, reason: "Litige ouvert par l'acheteur pendant la vérification", status: "Ouvert"
+      });
+      renderAll();
+      switchTab("mod");
+      showToast(`Litige ${o.id} envoyé au modérateur`);
+    };
+
+    window.resolveDispute = function (id, action) {
+      const d = state.disputes.find((x) => x.id === id);
+      if (!d) return;
+      if (action !== "Demander preuve") d.status = "Clos";
+      state.history.unshift({ id: d.id, decision: action, amount: d.amount });
+      renderAll();
+      showToast(`${id} : ${action}`);
+    };
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      ["catalog", "sell", "escrow", "mod"].forEach((v) => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+      });
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderCatalog();
+      renderSellCalc();
+      renderEscrow();
+      renderMod();
+    }
+
+    document.getElementById("tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (btn) switchTab(btn.dataset.tab);
+    });
+    document.getElementById("roleSelect").addEventListener("change", (e) => {
+      if (e.target.value === "Vendeur") switchTab("sell");
+      if (e.target.value === "Modérateur") switchTab("mod");
+      if (e.target.value === "Acheteur") switchTab("catalog");
+    });
+    ["filterPlatform", "filterPrice", "filterVerified"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderCatalog);
+      document.getElementById(id).addEventListener("change", renderCatalog);
+    });
+    document.getElementById("sellPrice").addEventListener("input", renderSellCalc);
+    bindMediaInput("photo1Input", "photo1", false);
+    bindMediaInput("photo2Input", "photo2", false);
+    bindMediaInput("videoInput", "video", true);
+
+    document.getElementById("publishBtn").addEventListener("click", () => {
+      const title = document.getElementById("sellTitle").value.trim();
+      const platform = document.getElementById("sellPlatform").value;
+      const strength = Number(document.getElementById("sellStrength").value || 3000);
+      const price = Number(document.getElementById("sellPrice").value || 0);
+      if (!title) return showToast("Ajoute un titre d'annonce");
+      if (price < 5000 || price > 500000) return showToast("Le prix doit être entre 5 000 et 500 000 FCFA");
+      if (!draftMedia.photo1 || !draftMedia.photo2 || !draftMedia.video) {
+        return showToast("Ajoute 2 photos et 1 vidéo obligatoires");
+      }
+      state.listings.unshift({
+        id: "ACC-" + Math.floor(100 + Math.random() * 899),
+        title, platform, strength, price,
+        seller: "Vous_Vendeur", verified: true, coins: 500,
+        media: { photo1: draftMedia.photo1, photo2: draftMedia.photo2, video: draftMedia.video }
+      });
+      document.getElementById("sellTitle").value = "";
+      draftMedia.photo1 = draftMedia.photo2 = draftMedia.video = null;
+      ["photo1Preview", "photo2Preview", "videoPreview"].forEach((id) => {
+        document.getElementById(id).textContent = "Aucune preuve";
+      });
+      renderAll();
+      switchTab("catalog");
+      showToast("Annonce publiée dans le catalogue");
+    });
+
+    document.getElementById("toggleHistoryBtn").addEventListener("click", () => {
+      const box = document.getElementById("modHistory");
+      const hidden = box.classList.toggle("hidden");
+      document.getElementById("toggleHistoryBtn").textContent = hidden ? "Voir" : "Masquer";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = structuredClone(DEFAULT_STATE);
+      renderAll();
+      showToast("Données de démo réinitialisées");
+    });
+
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
