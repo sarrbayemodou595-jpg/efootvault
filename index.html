@@ -651,6 +651,90 @@
     const SUPABASE_KEY = "sb_publishable_x4z6sfGt-Khzu_Sy9YBSzA_93HulzTp";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     window.sb = sb;
+    async function loadMyOrders() {
+  const { data: authData } = await window.sb.auth.getUser();
+  const user = authData?.user;
+  let host = document.getElementById("escrowOrdersBox");
+  if (!host) {
+    const anchor = document.getElementById("view-escrow") || document.body;
+    host = document.createElement("div");
+    host.id = "escrowOrdersBox";
+    host.style.marginTop = "16px";
+    anchor.appendChild(host);
+  }
+
+  if (!user) {
+    host.innerHTML = "<p>Connecte-toi pour voir tes commandes en séquestre.</p>";
+    return;
+  }
+
+  const { data: orders, error } = await window.sb
+    .from("orders")
+    .select("*")
+    .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    host.innerHTML = `<p>Erreur chargement commandes : ${error.message}</p>`;
+    return;
+  }
+
+  if (!orders?.length) {
+    host.innerHTML = "<p>Aucune commande active pour le moment.</p>";
+    return;
+  }
+
+  host.innerHTML = orders.map((o) => {
+    const isSeller = o.seller_id === user.id;
+    const isBuyer = o.buyer_id === user.id;
+    return `
+      <div style="border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin-bottom:10px">
+        <div><strong>Commande #${o.id.slice(0, 8)}</strong> — ${o.amount_fcfa} FCFA — <em>${o.status}</em></div>
+        <div style="margin-top:6px;font-size:13px">
+          ${o.delivery_notes ? `Accès transmis : <code>${o.delivery_notes}</code>` : "En attente de transmission par le vendeur."}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          ${isSeller && o.status === "paid" ? `<button onclick="deliverOrder('${o.id}')">Envoyer les accès</button>` : ""}
+          ${isBuyer && o.status === "delivered" ? `<button onclick="confirmOrder('${o.id}')">Confirmer la réception</button>` : ""}
+          ${isBuyer && o.status !== "completed" ? `<button onclick="disputeOrder('${o.id}')">Signaler un litige</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+window.deliverOrder = async (orderId) => {
+  const notes = prompt("Entre les infos de transfert (e-mail / instructions Konami) :");
+  if (!notes) return;
+  const { error } = await window.sb
+    .from("orders")
+    .update({ delivery_notes: notes.trim(), status: "delivered", updated_at: new Date().toISOString() })
+    .eq("id", orderId);
+  alert(error ? error.message : "Accès transmis à l'acheteur.");
+  loadMyOrders();
+};
+
+window.confirmOrder = async (orderId) => {
+  const { error } = await window.sb
+    .from("orders")
+    .update({ status: "completed", updated_at: new Date().toISOString() })
+    .eq("id", orderId);
+  alert(error ? error.message : "Réception confirmée, séquestre clôturé.");
+  loadMyOrders();
+};
+
+window.disputeOrder = async (orderId) => {
+  const { error } = await window.sb
+    .from("orders")
+    .update({ status: "disputed", updated_at: new Date().toISOString() })
+    .eq("id", orderId);
+  alert(error ? error.message : "Litige ouvert.");
+  loadMyOrders();
+};
+
+loadMyOrders();
+window.sb.auth.onAuthStateChange(() => loadMyOrders());
+
   </script>
 
 </body>
