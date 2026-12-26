@@ -742,22 +742,6 @@ window.disputeOrder = async (orderId) => {
   alert(error ? error.message : "Litige ouvert.");
   loadMyOrders();
 };
-window.loginUser = async () => {
-  const email = document.getElementById("authEmail")?.value?.trim();
-  const password = document.getElementById("authPassword")?.value;
-  if (!email || !password) return alert("Remplis ton e-mail et ton mot de passe.");
-  const { error } = await window.sb.auth.signInWithPassword({ email, password });
-  if (error) alert("Erreur connexion : " + error.message);
-  else loadMyOrders();
-};
-
-window.signupUser = async () => {
-  const email = document.getElementById("authEmail")?.value?.trim();
-  const password = document.getElementById("authPassword")?.value;
-  if (!email || !password) return alert("Remplis ton e-mail et ton mot de passe.");
-  const { error } = await window.sb.auth.signUp({ email, password });
-  alert(error ? "Erreur inscription : " + error.message : "Compte créé ! Vérifie tes e-mails si la confirmation est activée, puis connecte-toi.");
-};
 
 window.logoutUser = async () => {
   await window.sb.auth.signOut();
