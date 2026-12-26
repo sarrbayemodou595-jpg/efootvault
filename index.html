@@ -766,6 +766,68 @@ window.logoutUser = async () => {
 
 loadMyOrders();
 window.sb.auth.onAuthStateChange(() => loadMyOrders());
+let selectedRole = 'buyer';
+
+window.selectRole = (role) => {
+  selectedRole = role;
+  document.getElementById('role-buyer')?.classList.toggle('active', role === 'buyer');
+  document.getElementById('role-seller')?.classList.toggle('active', role === 'seller');
+};
+
+async function syncProfileRole(user, role) {
+  const defaultHandle = (user.email || 'user')
+    .split('@')[0]
+    .replace(/[^a-zA-Z0-9_]/g, '_')
+    .slice(0, 20);
+
+  const { error } = await window.sb
+    .from('profiles')
+    .upsert(
+      { id: user.id, handle: defaultHandle, role },
+      { onConflict: 'id' }
+    );
+
+  if (error) throw error;
+}
+
+window.loginUser = async () => {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  if (!email || !password) return alert('Remplis e-mail et mot de passe.');
+
+  const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
+  if (error) return alert('Erreur connexion : ' + error.message);
+
+  try {
+    await syncProfileRole(data.user, selectedRole);
+  } catch (err) {
+    alert('Connecté, mais erreur profil : ' + err.message);
+  }
+  loadMyOrders();
+};
+
+window.signupUser = async () => {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  if (!email || !password) return alert('Remplis e-mail et mot de passe.');
+
+  const { data, error } = await window.sb.auth.signUp({
+    email,
+    password,
+    options: { data: { role: selectedRole } }
+  });
+  if (error) return alert('Erreur inscription : ' + error.message);
+
+  if (data.user) {
+    try {
+      await syncProfileRole(data.user, selectedRole);
+    } catch (err) {
+      return alert('Erreur profil : ' + err.message);
+    }
+  }
+  alert('Compte créé.');
+  loadMyOrders();
+};
 
   </script>
 
